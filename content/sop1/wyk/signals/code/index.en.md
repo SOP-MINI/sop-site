@@ -182,6 +182,18 @@ Source: [sigchld.c]({{< github_url "sigchld.c" >}})
 ## Synchronous handling
 
 ```shell
+make pause
+./pause
+```
+Source: [pause.c]({{< github_url "pause.c" >}})
+
+Try sending signals sparsely from another terminal (or pressing C-c):
+
+```shell
+for i in {1..10}; do sleep 0.3; kill -INT <pid>; done
+```
+
+```shell
 make sigsuspend
 ./sigsuspend
 ```

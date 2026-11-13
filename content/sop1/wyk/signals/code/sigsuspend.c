@@ -5,10 +5,13 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+volatile sig_atomic_t sig_received = 0;
+
 void handler(int sig) {
   (void)sig;
   const char msg[] = "\n\nSignal received!\n\n";
   write(STDOUT_FILENO, msg, sizeof(msg) - 1);
+  sig_received = 1;
 }
 
 int main(int argc, const char **argv) {
@@ -29,11 +32,13 @@ int main(int argc, const char **argv) {
   sigaddset(&mask, SIGINT);
   sigprocmask(SIG_BLOCK, &mask, &old_mask);
 
-  while (1) {
+  while (!sig_received) {
     printf("loop\n");
     // multiple signal handler calls could be executed here
     sigsuspend(&old_mask);
   }
+
+  printf("Exiting!\n");
 
   return 1;
 }
