@@ -286,7 +286,7 @@ Do all the threads created in this program really work?
 Signals are an asynchronous event mechanism in Unix-like operating systems. They allow processes to be notified of system events, exceptions, or requests to control execution.
 
 Each signal has a default action for the process. You can find a list of signals and their default actions in the manual:
-```bash
+```
 man 7 signal
 ```
 

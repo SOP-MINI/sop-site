@@ -283,7 +283,7 @@ Umożliwiają powiadamianie procesów o wystąpieniu określonych zdarzeń syste
 
 Każdy sygnał posiada swój domyślny sposób obsługi przez proces.
 Listę sygnałów i ich domyślny sposób obsługi możesz sprawdzić w manualu
-```bash
+```
 man 7 signal
 ```
 
