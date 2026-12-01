@@ -34,9 +34,7 @@ Think about locking order to ensure operations safety and avoid
 deadlocks. You don’t need to (and you shouldn’t) perform redundant
 operations like swapping elements with itself.
 
-You should not put heavy logic in signal handlers - only a few
-assignments or simple arithmetic operations are permitted. Any system
-functions are not permitted.
+Signals should be handled synchronously with `sigwait`.
 
 Stages:
 

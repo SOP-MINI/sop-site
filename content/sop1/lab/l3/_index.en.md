@@ -13,7 +13,7 @@ Introduction notes:
   additional materials like man pages. As you read the material please do all the exercises and questions. At the end
   you will find sample task similar to the one you will do during the labs, please do it at home.
 - You will find additional information in yellow sections, questions and tasks in blue ones. Under the question you will
-  find the answer, to see it you have to click. Please try to answer on you own before checking.
+  find the answer, to see it you have to click. Please try to answer on your own before checking.
 - Full programs' codes are placed as attachments at the bottom of this page. On this page only vital parts of the code
   are displayed
 - Codes, information and tasks are organized in logical sequence, in order to fully understand it you should follow this
@@ -42,7 +42,7 @@ int pthread_create(pthread_t *restrict thread,
                   void *restrict arg);
 ```
 
-Unlike `fork`, this function returns an integer that is used to determine whether it has succeeded or failed. On success, it writes the newly created thread's handle to `thread`.
+This function returns an integer that is used to determine whether it has succeeded or failed. On success, it writes the newly created thread's handle to `thread`.
 
 The second argument is for attributes. It can be left `NULL` to use the default attributes. (See `man 3p pthread_attr_destroy` and `man -k pthread_attr_set` for additional info)
 
@@ -64,24 +64,24 @@ man 3p pthread_create
 ```
 
 ### Thread Joining
-Much like child processes, a thread should also be joined after it finishes its work. This can be achieved using the `pthread_join` command.
+A thread should be joined after it finishes its work. This can be achieved using the `pthread_join` command.
 
 ```
 int pthread_join(pthread_t thread, void **value_ptr);
 ```
 
-`pthread_join` functions similarly to `wait`, blocking until the thread finishes. POSIX doesn't define a non-blocking join function.
+`pthread_join` blocks until the thread finishes. POSIX doesn't define a non-blocking join function.
 
 Like `pthread_create`, this function returns an integer to indicate success or failure. The thread function's return value is written to `value_ptr` if non-NULL storage was provided.
 
-Unlike with processes, you have to precisely specify which thread you're waiting for by providing a valid thread identifier.
+You have to precisely specify which thread you're waiting for by providing a valid thread identifier.
 
 More information:
 ```
 man 3p pthread_join
 ```
 
-### Excercise
+### Exercise
 
 Goal: 
 Write a program to approximate PI value with Monte Carlo method, program takes the following parameters:
@@ -121,7 +121,7 @@ Functions' declarations at the beginning of the code (not the functions definiti
 mandatory. If you do not know the difference please
 read <a href="http://en.cppreference.com/w/c/language/function_declaration"> this</a>.
 
-In multi threaded processes you can not correctly use `rand()` function, use `rand_r()` instead. The later one requires
+In multi threaded processes you can not correctly use `rand()` function, use `rand_r()` instead. The latter one requires
 individual seed for every thread.
 
 This program uses the simplest schema for threads lifetime. It creates some threads and then immediately waits for them
@@ -148,7 +148,7 @@ How the random seed for `rand_r()` is prepared for each thread?
 {{< answer   >}} It is randomized in the main thread and passed as a part of input data in targs_t. {{< /answer  >}}
 
 In this multi thread program we see srand/rand calls, is this correct? It contradicts what was said a few lines above.
-{{< answer   >}} Only one thread is using srand/rand and those functions are called before working threads come to life. The problem with srand/rand and threads originates from one global variable used in the library to hold the current seed. In this code only on thread access this seed thus it is correct. {{< /answer  >}}
+{{< answer   >}} Only one thread is using srand/rand and those functions are called before working threads come to life. The problem with srand/rand and threads originates from one global variable used in the library to hold the current seed. In this code only one thread accesses this seed thus it is correct. {{< /answer  >}}
 
 Can we share one input data structure for all the threads instead of having a copy for every thread?
 {{< answer   >}} Not in this program due to random seed, it must be different for all the threads. {{< /answer  >}}
@@ -160,7 +160,7 @@ Why do we need to release the memory returned from the working thread?
 {{< answer   >}} This memory was allocated in the thread and has to be released somewhere in the same process, The heap is shared by all the threads if you do not release it you will leak the memory. It will not be released automatically on the thread termination. {{< /answer  >}}
 
 Why can't we return the data as the address of local (to the thread) automatic variable? 
-{{< answer   >}} The moment thread terminates is the moment of its stack memory release. If you have a pointer to this released stack you should not use it as this memory can be overwritten immediately. What worse, in most cases this memory will stil be the same and faulty program will work in 90% of cases. If you make this kind of mistake it is later very hard to find out why sometimes your code fails. Please be careful and try to avoid this flaw. {{< /answer  >}}
+{{< answer   >}} The moment thread terminates is the moment of its stack memory release. If you have a pointer to this released stack you should not use it as this memory can be overwritten immediately. What's worse, in most cases this memory will still be the same and faulty program will work in 90% of cases. If you make this kind of mistake it is later very hard to find out why sometimes your code fails. Please be careful and try to avoid this flaw. {{< /answer  >}}
 
 Can we avoid memory allocation in the working thread?
 {{< answer   >}} Yes, if we add extra variable to the input structure of the thread. The result can then be stored in this variable.  {{< /answer  >}}
@@ -210,7 +210,7 @@ Like `pthread_create`, `pthread_mutex_init` also accepts an attributes object. S
 
 
 
-Just creating a mutex isn't enough, you also need to acquire it when accessing shared state. That can be done using `pthread_mutex_lock`. This function blocks until it can acquire the mutex, then tries to acquire it. While it can fail, its failure usually indicates serious memory corruption or very specyfic situation (more on this on OPS2), and thus the return value of this function won't be checked in the further examples and we don't require it during labs.
+Just creating a mutex isn't enough, you also need to acquire it when accessing shared state. That can be done using `pthread_mutex_lock`. This function blocks until it can acquire the mutex, then tries to acquire it. While it can fail, its failure usually indicates serious memory corruption or very specific situation (more on this on OPS2), and thus the return value of this function won't be checked in the further examples and we don't require it during labs.
 
 After you have acquired the mutex, you should not attempt to re-acquire it before releasing. This results in a deadlock in the majority of cases.
 
@@ -225,14 +225,14 @@ man 3p pthread_mutex_destroy
 man 3p pthread_mutex_lock
 ```
 
-### Excercise
+### Exercise
 
 Goal: 
-Write binomial distribution visualization program, use Bean Machine (Galton board) method with 11 bins for bens. The program takes two parameters:
-- k ... number of beans trowing threads
+Write binomial distribution visualization program, use Bean Machine (Galton board) method with 11 bins for beans. The program takes two parameters:
+- k ... number of beans throwing threads
 - n ... total number of beans to throw
 
-Each thread throws beans separately from others, after each throw, number of beans in bins must me updated. Main thread at each second checks if the simulation has completed (not using thread_join). At the end main thread prints the content of the bins and the mean value of beans. 
+Each thread throws beans separately from others, after each throw, number of beans in bins must be updated. Main thread at each second checks if the simulation has completed (not using `pthread_join`). At the end main thread prints the content of the bins and the mean value of beans. 
 
 What you need to know:
 
@@ -252,7 +252,7 @@ What you need to know:
 
 ### Notes and questions
 
-Once again, all thread input data is passed as pointer to the structure `thrower_args_t`, treads results modify bins array (
+Once again, all thread input data is passed as pointer to the structure `thrower_args_t`, threads results modify bins array (
 pointer in the same structure), no global variables used.
 
 In this code two mutexes protect two counters and an array of mutexes protects the bins' array (one mutex for every cell
@@ -275,18 +275,18 @@ Why do we use a pointer to the `shared_state_t` structure?
 This program uses a lot of mutexes, can we reduce the number of them?
 {{< answer   >}} Yes, in extreme case it can be reduced to only one mutex but at the cost of concurrency. In more reasonable approach you can have 2 mutexes for the counters and one for all the bins, although the concurrency is lower in this case the running time of a program can be a bit shorter as operations on mutexes are quite time consuming for the OS. {{< /answer  >}}
 
-To check if the working threads terminated, the main threads periodically  checks if the numer of thrown beans is equal to the number of beans in total. Is this optimal solution?
-{{< answer   >}} No, it is so called "soft busy waiting" but without synchronization tool like a conditional variable (which we will discuss later) it cannot be solved better. {{< /answer  >}}
+To check if the working threads terminated, the main thread periodically  checks if the number of thrown beans is equal to the number of beans in total. Is this optimal solution?
+{{< answer   >}} No, it is so called "soft busy waiting" but without synchronization tool like a condition variable (which we will discuss later) it cannot be solved better. {{< /answer  >}}
 
 Do all the threads created in this program really work?
-{{< answer   >}} No, especially when there is a lot of threads. It is possible that some of threads "starve". The work code for the thread is very fast, thread creation is rather slow, it is possible that last threads created will have no beans left to throw. To check it please add per thread thrown beans counters and print them on stdout at the thread termination. The problem can be avoided if we add synchronization on threads start - make them start at the same time but this again requires methods that will be introduced later (a barrier or conditional variable). {{< /answer  >}}
+{{< answer   >}} No, especially when there is a lot of threads. It is possible that some of threads "starve". The work code for the thread is very fast, thread creation is rather slow, it is possible that last threads created will have no beans left to throw. To check it please add per thread thrown beans counters and print them on stdout at the thread termination. The problem can be avoided if we add synchronization on threads start - make them start at the same time but this again requires methods that will be introduced later (a barrier or condition variable). {{< /answer  >}}
 
 ## Signals and Threads
 
 Signals are an asynchronous event mechanism in Unix-like operating systems. They allow processes to be notified of system events, exceptions, or requests to control execution.
 
 Each signal has a default action for the process. You can find a list of signals and their default actions in the manual:
-```bash
+```
 man 7 signal
 ```
 
@@ -369,9 +369,9 @@ int sigwait(const sigset_t *restrict set, int *restrict sig);
 The first argument is the set of signals to wait for. These signals should be blocked in the calling thread.
 The output argument `sig` receives the number of the signal accepted by `sigwait`.
 
-### Excercise
+### Exercise
 Goal: 
-The program takes sole 'k' parameter and prints the list of numbers form 1 to k at each second. It must handle two signals in dedicated thread, the following action must be taken upon the signal arrival:
+The program takes sole 'k' parameter and prints the list of numbers from 1 to k at each second. It must handle two signals in dedicated thread, the following action must be taken upon the signal arrival:
 - SIGINT  (C-c) ... removes random number from the list (do nothing if empty),
 - SIGQUIT  (C-\\) ... set program 'STOP'  flag (both threads end).
 
@@ -398,7 +398,7 @@ Why do we not check errors from calls that acquire and release mutexes?
 {{< answer   >}} The basic mutex type used in this program does not check or report errors. {{< /answer   >}}
 
 
-## Thread cancelation
+## Thread cancellation
 
 ### Canceling a thread
 
@@ -412,28 +412,28 @@ man 3p pthread_cancel
 
 ### Setting cancelability
 
-A thread can choose how it will respond to cancelation requests using the following functions:
+A thread can choose how it will respond to cancellation requests using the following functions:
 
 ```
 int pthread_setcancelstate(int state, int *oldstate);
 int pthread_setcanceltype(int type, int *oldtype);
 ```
 
-Cancelation requests can be ignored by setting the cancel state to `PTHREAD_CANCEL_DISABLE` and then later re-enabled by setting it to `PTHREAD_CANCEL_ENABLE`.
-Cancelation is enabled by default.
+Cancellation requests can be ignored by setting the cancel state to `PTHREAD_CANCEL_DISABLE` and then later re-enabled by setting it to `PTHREAD_CANCEL_ENABLE`.
+Cancellation is enabled by default.
 
-The cancel type determines when the thread exits upon receiving a cancelation request.
-It is set to `PTHREAD_CANCEL_DEFERRED` by default, in which case the thread exits at a cancelation point.
+The cancel type determines when the thread exits upon receiving a cancellation request.
+It is set to `PTHREAD_CANCEL_DEFERRED` by default, in which case the thread exits at a cancellation point.
 If it is set to `PTHREAD_CANCEL_ASYNCHRONOUS`, the thread will exit as soon as possible.
 
 Generally, it is safer to keep the cancel type as `PTHREAD_CANCEL_DEFERRED`,
-as you may have an unpreventable race condition in the case of asynchronous cancelation
+as you may have an unpreventable race condition in the case of asynchronous cancellation
 (e.g a thread gets canceled after you lock a mutex but before you add a cleanup function)
 
 More information:
 ```
 man 3p pthread_setcancelstate
-man 7 pthreads (specifically the "Cancelation Points" section)
+man 7 pthreads (specifically the "Cancellation Points" section)
 ```
 
 ### Cleanup functions
@@ -482,13 +482,13 @@ man 3p pthread_join
 man 3p pthread_exit (specifically the last paragraph of the RATIONALE section)
 ```
 
-### Excercise
+### Exercise
 
 Goal: 
-Program simulates the faith of MiNI students, it takes the following parameter:
+Program simulates the fate of MiNI students, it takes the following parameter:
 - n <= 100 ... count of new students
 
-The program stores the counters of students studding on year 1,2,3 and the final BSc year.
+The program stores the counters of students studying on year 1,2,3 and the final BSc year.
 
 Main Thread: Initiate students, then for 4 seconds at random intervals (100-300ms) strike off one of the students (cancel thread). After the 4s period waits for the students threads and prints the counters. 
 
@@ -507,12 +507,12 @@ What you need to know:
 
 ### Notes and questions
 Threads receive the pointer to the structure with current year and pointer to years counters, structure argsModify_t
-does not have the same flow as one in task 2 of this tutorial i.e. program is not making too many unnecessary references
+does not have the same flaw as one in task 2 of this tutorial i.e. program is not making too many unnecessary references
 to the same data.
 
-Structure `studentsList_t` is only used im main thread, it is not visible for students' threads.
+Structure `studentsList_t` is only used in main thread, it is not visible for students' threads.
 
-Cleaver structure yearCounters_t initialization will not work in archaic C standards (c89/c90). It is worth knowing but
+Clever structure yearCounters_t initialization will not work in archaic C standards (c89/c90). It is worth knowing but
 please use all the improvements of newer standards in your code.
 
 Cleanup handlers in working thread are deployed to safely expel the student while its thread is asleep. Without the
@@ -543,12 +543,12 @@ What one in this call " pthread_cleanup_pop(1);" means ?
 When the year counter is decreased?
 {{< answer   >}} In two cases, during cancellation (rare case), during the removal of cleanup handler from the stack of handlers. {{< /answer  >}}
 
-Algorithm selecting a thread for cancellation has an apparent flow, can you name it and tell what threat it creates?
+Algorithm selecting a thread for cancellation has an apparent flaw, can you name it and tell what threat it creates?
 {{< answer   >}} This random selection can last very long if only a few "live" threads are left on a large list of threads. Try to run the program with 10 as the parameter to check it. {{< /answer  >}}
 
 Improve random selection as an exercise.
 
-Have a look at the method used to measure the 4 seconds life time of the program (clock_gettime, nanosleep). Please change the solution  to use alarm function and the SIGALRM handler as an exercise.
+Have a look at the method used to measure the 4 seconds life time of the program (clock_gettime, nanosleep). Please change the solution  to use the alarm function and receive SIGALRM with `sigwait` in a dedicated thread as an exercise.
 
 Do the example tasks. During the laboratory you will have more time and a starting code. If you do following tasks in the allotted time, it means that you are well-prepared.
 

@@ -42,7 +42,7 @@ int throw_ball(unsigned int* seedptr);
 
 void usage(char* pname)
 {
-    fprintf(stderr, "Usage: %s [num_balls>0] [num_throwers>0]", pname);
+    fprintf(stderr, "Usage: %s [num_balls>0] [num_throwers>0]\n", pname);
     exit(EXIT_FAILURE);
 }
 
@@ -97,9 +97,9 @@ int main(int argc, char** argv)
     for (int i = 0; i < BIN_COUNT; i++)
         printf("%d\t", shared.bins[i]);
     printf("\nTotal balls count : %d\nMean value: %f\n", final_balls_count, mean_val);
-    // for (int i = 0; i < BIN_COUNT; i++) pthread_mutex_destroy(&mxBins[i]);
+    // for (int i = 0; i < BIN_COUNT; i++) pthread_mutex_destroy(&shared.bins_mtx[i]);
     // free(args);
-    // The resources used by detached threads cannod be freed as we are not sure
+    // The resources used by detached threads cannot be freed as we are not sure
     // if they are running yet.
     exit(EXIT_SUCCESS);
 }
