@@ -32,5 +32,5 @@ bookCollapseSection: true
 
 ## Materiały
 
-1. [Prezentacja wykładowa](https://link.excalidraw.com/p/readonly/iDk9bAu6v23YGNE9iXHs) ([PDF]({{< resource OPS1_EventIO.pdf >}}))
+1. [Slajdy wykładowe](slides) ([PDF]({{< resource OPS1_EventIO.pdf >}}))
 2. [Programy wykładowe](code)

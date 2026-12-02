@@ -7,21 +7,21 @@
 #include <liburing.h>
 #include <errno.h>
 
-#define BLOCK_SIZE 4096
+#define CHUNK_SIZE 4096
 
 struct read_op {
     int file_fd;
     int file_index;
     size_t bytes_read;
     size_t total_file_size;
-    char buffer[BLOCK_SIZE];
+    char buffer[CHUNK_SIZE];
 };
 
 static void submit_read(struct read_op *op, struct io_uring *ring) {
     struct io_uring_sqe *sqe = io_uring_get_sqe(ring);
 
     size_t remaining = op->total_file_size - op->bytes_read;
-    size_t to_read = (remaining < BLOCK_SIZE) ? remaining : BLOCK_SIZE;
+    size_t to_read = (remaining < CHUNK_SIZE) ? remaining : CHUNK_SIZE;
 
     io_uring_prep_read(sqe, op->file_fd, op->buffer, to_read, op->bytes_read);
     io_uring_sqe_set_data(sqe, op);
@@ -42,6 +42,8 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
+    int jobs_remaining = 0;
+
     for (int i = 0; i < num_files; i++) {
         const char *filepath = argv[i + 1];
         int fd = open(filepath, O_RDONLY);
@@ -53,6 +55,11 @@ int main(int argc, char *argv[]) {
         struct stat st;
         if (fstat(fd, &st) < 0) {
             perror("fstat");
+            close(fd);
+            continue;
+        }
+
+        if (!S_ISREG(st.st_mode) || st.st_size == 0) {
             close(fd);
             continue;
         }
@@ -69,17 +76,13 @@ int main(int argc, char *argv[]) {
         op->bytes_read = 0;
         op->total_file_size = st.st_size;
 
-        if (st.st_size == 0) {
-            free(op);
-            continue;
-        }
-
         submit_read(op, &ring);
+        jobs_remaining++;
     }
 
-    io_uring_submit(&ring);
-
-    int jobs_remaining = num_files;
+    if (jobs_remaining > 0) {
+        io_uring_submit(&ring);
+    }
 
     while (jobs_remaining > 0) {
         struct io_uring_cqe *cqe;

@@ -61,7 +61,10 @@ int main() {
 
     // We must make stdin non-blocking
     // Or a read() could block our whole loop
-    fcntl(stdin_fd, F_SETFL, O_NONBLOCK);
+    int flags = fcntl(stdin_fd, F_GETFL);
+    if (flags != -1) {
+        fcntl(stdin_fd, F_SETFL, flags | O_NONBLOCK);
+    }
 
     fd_set read_fds; // The set of file descriptors to watch
     int max_fd = max(signal_fd, timer_fd, stdin_fd);

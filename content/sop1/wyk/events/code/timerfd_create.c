@@ -16,7 +16,7 @@ int main() {
     // Arm timer
     struct itimerspec its = {
         .it_value = {
-            .tv_sec = 2,
+            .tv_sec = 3,
             .tv_nsec = 0
         },
         .it_interval = {

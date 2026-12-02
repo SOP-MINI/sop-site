@@ -79,7 +79,7 @@ void add_watch_recursive(int notify_fd, struct WatchMap *map, const char *base_p
         snprintf(full_path, sizeof(full_path), "%s/%s", base_path, entry->d_name);
 
         struct stat st;
-        if (stat(full_path, &st) == 0 && S_ISDIR(st.st_mode)) {
+        if (lstat(full_path, &st) == 0 && S_ISDIR(st.st_mode)) {
             add_watch_recursive(notify_fd, map, full_path);
         }
     }
@@ -156,7 +156,7 @@ int main(int argc, char *argv[]) {
                 if (event->mask & IN_CREATE) {
                     printf("CREATED");
                     add_watch_recursive(notify_fd, &map, event_path);
-                } if (event->mask & IN_DELETE) {
+                } else if (event->mask & IN_DELETE) {
                     printf("DELETED");
                     // No need to handle, IN_IGNORED will do
                 } else if (event->mask & IN_MOVED_FROM) {

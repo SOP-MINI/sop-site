@@ -63,6 +63,7 @@ Try to:
 * change inode attributes (`chmod`, `touch`)
 * move file
 * remove file itself
+* create a hardlink, remove one of them 
 
 ```shell
 rm -Rf /tmp/testdir
@@ -90,24 +91,32 @@ make watch_tree
 ```
 Source: [watch_tree.c]({{< github_url "watch_tree.c" >}})
 
+Known gaps:
+* Moving a subdirectory outside the watched tree (`IN_MOVED_FROM` without `IN_MOVED_TO`) does not remove its watches
+* Race between `readdir()` scan and `IN_CREATE` events (e.g. `mkdir -p`) adds duplicate `wd` entries to `WatchMap`
+* Files created inside a new subdirectory before its watch is registered are missed
+* `pending_cookie` only tracks a single rename and assumes `IN_MOVED_TO` arrives immediately after `IN_MOVED_FROM`
+* Moving the root watched directory itself is not detected (`IN_MOVE_SELF` is not handled)
+* Event queue overflow (`IN_Q_OVERFLOW`) is not handled
+
 ### io_uring
 
 ```shell
 make uring_read
-./uring_read /tmp
+./uring_read Makefile uring_read.c
 ```
 Source: [uring_read.c]({{< github_url "uring_read.c" >}})
 
-### select
+### Event multiplexing (select, poll, epoll)
 
 ```shell
 make select_basic
-./select_basic /tmp
+./select_basic
 ```
 Source: [select_basic.c]({{< github_url "select_basic.c" >}})
 
 ```shell
 make select_multiple
-./select_multiple /tmp
+./select_multiple
 ```
 Source: [select_multiple.c]({{< github_url "select_multiple.c" >}})

@@ -9,17 +9,17 @@
 #include <errno.h>
 
 void sigio_handler(int signum) {
-    char msg[] = "\n[SIGIO Handler] Data is ready on STDIN!\n";
+    (void)signum;
+    int saved_errno = errno;
+    const char msg[] = "\n[SIGIO Handler] Data is ready on STDIN!\nRead: ";
     write(STDOUT_FILENO, msg, sizeof(msg) - 1);
 
     char buffer[100];
-    int bytes_read = read(STDIN_FILENO, buffer, sizeof(buffer)-1);
+    ssize_t bytes_read = read(STDIN_FILENO, buffer, sizeof(buffer));
     if (bytes_read > 0) {
-        buffer[bytes_read] = '\0';
-        char output_msg[150];
-        int len = snprintf(output_msg, sizeof(output_msg), "Read: %s", buffer);
-        write(STDOUT_FILENO, output_msg, len);
+        write(STDOUT_FILENO, buffer, bytes_read);
     }
+    errno = saved_errno;
 }
 
 int main() {

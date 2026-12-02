@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdalign.h>
 #include <unistd.h>
 #include <sys/stat.h>
 #include <errno.h>
@@ -43,7 +44,7 @@ int main(int argc, char *argv[]) {
 
     int run = 1;
     while (run) {
-        char buffer[(sizeof(struct inotify_event) + NAME_MAX) * 10];
+        alignas(struct inotify_event) char buffer[(sizeof(struct inotify_event) + NAME_MAX + 1) * 10];
         ssize_t len = read(notify_fd, buffer, sizeof(buffer));
         if (len < 0) {
             perror("read");
@@ -53,22 +54,23 @@ int main(int argc, char *argv[]) {
         ssize_t i = 0;
         while (i < len) {
             struct inotify_event *event = (struct inotify_event *) &buffer[i];
-            printf("[i=%ld] [ev=0x%08x]", i, event->mask);
+            const char *name = (event->len > 0) ? event->name : argv[1];
+            printf("[i=%ld] [ev=0x%08x] ", i, event->mask);
 
             if (event->mask & IN_CREATE) {
-                printf("'%s' was CREATED", event->name);
+                printf("'%s' was CREATED", name);
             }
             if (event->mask & IN_DELETE) {
-                printf("'%s' was DELETED", event->name);
+                printf("'%s' was DELETED", name);
             }
             if (event->mask & IN_MODIFY) {
-                printf("'%s' was MODIFIED", event->name);
+                printf("'%s' was MODIFIED", name);
             }
             if (event->mask & IN_MOVED_FROM) {
-                printf("'%s' was MOVED FROM", event->name);
+                printf("'%s' was MOVED FROM", name);
             }
             if (event->mask & IN_MOVED_TO) {
-                printf("'%s' was MOVED TO", event->name);
+                printf("'%s' was MOVED TO", name);
             }
 
             if (event->mask & IN_IGNORED) {

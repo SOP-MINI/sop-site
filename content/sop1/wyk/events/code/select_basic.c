@@ -7,7 +7,10 @@
 
 int main() {
     int stdin_fd = STDIN_FILENO;
-    fcntl(stdin_fd, F_SETFL, O_NONBLOCK);
+    int flags = fcntl(stdin_fd, F_GETFL);
+    if (flags != -1) {
+        fcntl(stdin_fd, F_SETFL, flags | O_NONBLOCK);
+    }
 
     fd_set read_fds;
     char buffer[1024];

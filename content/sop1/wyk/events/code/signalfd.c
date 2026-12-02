@@ -25,6 +25,8 @@ int main() {
         exit(EXIT_FAILURE);
     }
 
+    int sigint_counter = 0;
+
     while (1) {
         struct signalfd_siginfo fdsi;
         ssize_t s = read(sfd, &fdsi, sizeof(struct signalfd_siginfo));
@@ -37,6 +39,13 @@ int main() {
 
         if (fdsi.ssi_signo == SIGTERM) {
             break;
+        } if (fdsi.ssi_signo == SIGINT) {
+            sigint_counter++;
+            printf("received SIGINT (%d)\n", sigint_counter);
+            if (sigint_counter == 3) {
+                printf("received SIGINT 3 times, exiting\n");
+                break;
+            }
         }
 
         // sleep(1);

@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdalign.h>
 #include <unistd.h>
 #include <sys/inotify.h>
 #include <sys/stat.h>
@@ -38,7 +39,7 @@ int main(int argc, char *argv[]) {
 
     int run = 1;
     while (run) {
-        char buffer[10 * sizeof(struct inotify_event)];
+        alignas(struct inotify_event) char buffer[10 * sizeof(struct inotify_event)];
         ssize_t len = read(notify_fd, buffer, sizeof(buffer));
         if (len < 0) {
             perror("read");

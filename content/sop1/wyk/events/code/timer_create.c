@@ -10,8 +10,10 @@
 volatile sig_atomic_t counter = 0;
 
 void timer_handler(int sig) {
+    (void)sig;
     counter++;
-    printf("Timer tick! (sig = %d, counter = %d)\n", sig, counter);
+    const char msg[] = "Timer tick!\n";
+    write(STDOUT_FILENO, msg, sizeof(msg) - 1);
 }
 
 void print_time() {
@@ -20,7 +22,7 @@ void print_time() {
         perror("clock_gettime");
         return;
     }
-    printf("ts=%ld.%09ld\n", ts.tv_sec, ts.tv_nsec);
+    printf("ts=%ld.%09ld (counter=%d)\n", ts.tv_sec, ts.tv_nsec, (int)counter);
 }
 
 int main() {
@@ -52,7 +54,7 @@ int main() {
     // Arm timer to start ticking 2s from now, with 1s interval
     struct itimerspec its = {
         .it_value = {
-            .tv_sec = 2,
+            .tv_sec = 3,
             .tv_nsec = 0
         },
         .it_interval = {
