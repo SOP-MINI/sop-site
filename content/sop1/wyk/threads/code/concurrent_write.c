@@ -5,7 +5,7 @@
 #include <unistd.h>
 
 void do_stuff(int *p_counter) {
-  for (int i = 0; i < 1000000; ++i)
+  for (int i = 0; i < 100'000'000; ++i)
     (*p_counter)++;
 }
 

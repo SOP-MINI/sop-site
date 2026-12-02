@@ -29,6 +29,8 @@ int main() {
     return 1;
   }
 
+  printf("Press Enter to cancel the thread...");
+  fflush(stdout);
   getchar();
 
   if ((err = pthread_cancel(tid)) != 0) {

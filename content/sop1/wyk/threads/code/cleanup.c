@@ -27,7 +27,7 @@ void *thread_work(void *arg) {
   pthread_cleanup_push(free_buffer, buffer);
 
   for (a->i = 0; a->i < 1000000; ++a->i) {
-    for (a->counter = 0; a->counter < 10000; ++a->counter) {
+    for (a->counter = 0; a->counter < 1000000; ++a->counter) {
     }
     pthread_testcancel();
   }

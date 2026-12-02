@@ -7,15 +7,16 @@
 
 void sigint_handler(int signo) {
   (void)signo;
-  const char msg[] = "Thread received SIGINT\n";
-  write(STDOUT_FILENO, msg, sizeof(msg) - 1);
+  pthread_t tid = pthread_self();
+  char txt[100];
+  int n = snprintf(txt, sizeof(txt), "[%lu] Thread received SIGINT\n", tid);
+  write(STDOUT_FILENO, txt, n);
 }
 
 void do_stuff() {
-  while (1) {
-    printf("[%lu] Thread waiting for signal\n", pthread_self());
+  for (int i = 0; i < 3; ++i) {
     pause();
-    printf("[%lu] Thread woken up by signal\n", pthread_self());
+    printf("[%lu] Thread woken up by signal %d/3\n", pthread_self(), i + 1);
   }
 }
 
@@ -26,7 +27,7 @@ void *thread_work(void *arg) {
   return NULL;
 }
 
-#define WORKER_THREADS 4
+#define WORKER_THREADS 2
 
 int main() {
 
@@ -51,6 +52,12 @@ int main() {
   }
 
   do_stuff();
+
+  // TODO: Uncomment
+  sigset_t set;
+  sigemptyset(&set);
+  sigaddset(&set, SIGINT);
+  pthread_sigmask(SIG_BLOCK, &set, NULL);
 
   for (int i = 0; i < WORKER_THREADS; ++i) {
     if ((err = pthread_join(tid[i], NULL)) != 0) {

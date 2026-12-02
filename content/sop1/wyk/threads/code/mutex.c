@@ -9,9 +9,11 @@ typedef struct cbl {
 } cbl_t;
 
 void do_stuff(cbl_t *c) {
-  for (int i = 0; i < 1000000; ++i) {
+  for (int i = 0; i < 100'000'000; ++i) {
     pthread_mutex_lock(&c->mutex);
     c->counter++;
+    if (c->counter % 10'000'000 == 0)
+      printf("counter = %d\n", c->counter);
     pthread_mutex_unlock(&c->mutex);
   }
 }
