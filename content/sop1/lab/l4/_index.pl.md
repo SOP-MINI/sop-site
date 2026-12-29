@@ -1,33 +1,21 @@
 ---
-title: "L4 - Synchronizacja"
-date: 2022-02-05T19:27:11+01:00
+title: "L4 - Synchronizacja 1 - semafor i rwlock"
 weight: 50
 ---
 
-# L4 - Synchronizacja
+# L4 - Synchronizacja 1 - semafor i rwlock
 
-{{< hint info >}}
-Uwagi wstępne:
-
-- Szybkie przejrzenie tutoriala prawdopodobnie nic nie pomoże, należy samodzielnie uruchomić programy, sprawdzić jak działają, poczytać materiały dodatkowe takie jak strony man. W trakcie czytania sugeruję wykonywać ćwiczenia a na koniec przykładowe zadanie.
-- Na żółtych polach podaję dodatkowe informacje, niebieskie zawierają pytania i ćwiczenia. Pod pytaniami znajdują się odpowiedzi, które staną się widoczne dopiero po kliknięciu. Proszę najpierw spróbować sobie odpowiedzieć na pytanie samemu a dopiero potem sprawdzać odpowiedź.
-- Pełne kody do zajęć znajdują się w załącznikach na dole strony. W tekście są tylko te linie kodu, które są konieczne do zrozumienia problemu.
-- Materiały i ćwiczenia są ułożone w pewną logiczną całość, czasem do wykonania ćwiczenia konieczny jest stan osiągnięty poprzednim ćwiczeniem dlatego zalecam wykonywanie ćwiczeń w miarę przyswajania materiału.
-- Większość ćwiczeń wymaga użycia konsoli poleceń, zazwyczaj zakładam, ze pracujemy w jednym i tym samym katalogu roboczym więc wszystkie potrzebne pliki są "pod ręką" tzn. nie ma potrzeby podawania ścieżek dostępu.
-- Czasem podaję znak $ aby podkreślić, że chodzi o polecenie konsolowe, nie piszemy go jednak w konsoli np.: piszę "$make" w konsoli wpisujemy samo "make".
-- To co ćwiczymy wróci podczas kolejnych zajęć. Jeśli po zajęciach i teście coś nadal pozostaje niejasne proszę to poćwiczyć a jeśli trzeba dopytać się u prowadzących.
-{{< /hint >}}
-
-## The alarm - Semaphores
+## The alarm - semafory
 
 Napisz wielowątkowy program zegara. Użytkownik wprowadza liczbę sekund, które program ma odmierzyć, a następnie oczekuje na odpowiedź. Program uruchamia osobny wątek dla każdego nowego żądania. Wątek usypia się na określony czas i wypisuje komunikat "Wake up". Następnie wątek kończy działanie.
 
 Program ma ograniczenie 5 równoczesnych wątków. Jeśli program otrzyma więcej żądań, natychmiastowo wyświetli komunikat "Only 5 alarms can be set at the time".
+Wpisanie `quit` (lub EOF) powoduje zaczekanie na zakończenie wszystkich aktywnych zegarów i zakończenie programu.
 
 Ograniczenie na współbieżne wątki może być narzucone za pomocą semafora POSIX.
 
-<em>solution <b>prog21.c</b>:</em>
-{{< includecode "prog21.c" >}}
+<em>rozwiązanie <b>l4-1.c</b>:</em>
+{{< includecode "l4-1.c" >}}
 
 Warto samemu dokonać dokładnej analizy powyższego kodu pod kątem elementów nie omawianych tutaj, proszę to zrobić jako ćwiczenie.
 
@@ -46,75 +34,39 @@ Czemu przed utworzeniem kolejnego wątku roboczego w programie używamy sem_tryw
 Co powoduje limitowanie ustawionych alarmów do 5 naraz?
 {{< answer  >}} Semafor, zerknij na 2 powyższe pytania i odpowiedzi. {{< /answer >}}
 
-## Threads pool - conditional variables
-Original author: **Jerzy Bartuszek**
 
-Napisz prosty program, który czyta z "/dev/urandom" i zapisuje jego zawartość do plików. Za każdym razem, gdy użytkownik naciśnie Enter, program odczytuje losowe bajty i zapisuje je do pliku. Program jest wielowątkową aplikacją - każde żądanie obsługiwane jest w osobnym wątku. Każdy wątek zapisuje losowe bajty do swojego własnego pliku. Program tworzy wątki z góry określoną liczbę THREADS_NUM i przechowuje nieużywane wątki w puli wątków. Po otrzymaniu sygnału SIGINT serwer przestaje akceptować wejście od użytkownika i kończy swoje wykonanie po obsłużeniu wszystkich bieżących żądań.
+## Tablica klucz-wartość - zamek czytelnik-pisarz (`rwlock`)
 
-<em>solution <b>prog22.c</b>:</em>
-{{< includecode "prog22.c" >}}
+Napisz wielowątkowy program prostej bazy danych klucz-wartość (10 pól całkowitoliczbowych indeksowanych `0..9`), przyjmujący jeden argument wywołania: liczbę operacji, po których program kończy działanie. Program czyta ze standardowego wejścia następujące komendy:
+- `get <0-9>` — uruchamia wątek czytelnika, który usypia się na 2 sekundy podczas odczytu `table[key]`, a następnie wypisuje odczytaną wartość.
+- `set <0-9> <value>` — uruchamia wątek pisarza, który usypia się na 2 sekundy podczas aktualizacji `table[key] = value`, a następnie wypisuje potwierdzenie.
+- `quit` (lub EOF) — program przestaje przyjmować nowe polecenia, czeka na zakończenie wszystkich aktywnych wątków i kończy program.
 
-Warto samemu dokonać dokładnej analizy powyższego kodu pod kątem elementów nie omawianych tutaj, proszę to zrobić jako ćwiczenie.
+Wiele żądań `get` powinno wykonywać się współbieżnie, natomiast `set` wymaga wyłącznego dostępu: żaden czytelnik ani inny pisarz nie może korzystać z tablicy, dopóki pisarz trzyma zamek.
 
-Czy warunek dla zmiennej warunkowej może być oparty o jedną zwykłą zmienna?
-{{< answer  >}} Tak. {{< /answer >}}
+Synchronizację można zrealizować za pomocą zamka czytelnik-pisarz POSIX (`pthread_rwlock_t`).
 
-Czy warunek dla zmiennej warunkowej może być oparty na wartościach kilku zmiennych w programie?
-{{< answer  >}} Tak. {{< /answer >}}
+<em>rozwiązanie <b>l4-2.c</b>:</em>
+{{< includecode "l4-2.c" >}}
 
-Czy warunek dla zmiennej warunkowej może być oparty na zawartości pliku?
-{{< answer  >}} Tak. {{< /answer >}}
+Spróbuj wpisać kilka poleceń `get` jedno po drugim, a następnie przeplatać `set` z `get`, aby zaobserwować, jak wątki czytelników i pisarzy wykonują się równocześnie lub wzajemnie blokują.
 
-Czy warunek dla zmiennej warunkowej może być oparty na istnieniu pliku?
-{{< answer  >}} Tak. {{< /answer >}}
+Dlaczego używamy tutaj `pthread_rwlock_t` zamiast `pthread_mutex_t`?
+{{< answer >}} Muteks dopuszcza w danej chwili tylko jeden wątek, więc współbieżne wywołania `get` wykonałyby się jedno po drugim (zajmując `N * 2` sekundy dla `N` odczytów). Dzięki `pthread_rwlock_rdlock` dowolna liczba czytelników może trzymać zamek jednocześnie i zakończyć odczyt razem w ok. 2 sekundy, podczas gdy `pthread_rwlock_wrlock` nadal zapewnia pisarzom wyłączny dostęp. {{< /answer >}}
 
-Jak można ogólnie określić na czym może być oparty warunek zmiennej warunkowej
-{{< answer  >}} Warunek może być absolutnie dowolny, to kod napisany przez programistę o tym decyduję więc granicą tego czym może być warunek jest tylko wyobraźnia kodującego. {{< /answer >}}
+Co się stanie, jeśli `writer_func` użyje `pthread_rwlock_rdlock` zamiast `pthread_rwlock_wrlock`?
+{{< answer >}} Wielu pisarzy (oraz czytelników) mogłoby jednocześnie modyfikować i odczytywać `store->table[key]`, co prowadziłoby do wyścigu danych (utraconych zapisów albo odczytu nieaktualnych/niespójnych wartości). {{< /answer >}}
 
-Czy zmienna warunkowa może być użyta bez żadnego warunku?
-{{< answer  >}} Tak, jest wtedy zwykłą pulą czekających wątków które możemy wybudzać pojedynczo lub wszystkie naraz. {{< /answer >}}
+Dlaczego `do_work` wywołuje `pthread_join` na wszystkich utworzonych wątkach przed `pthread_rwlock_destroy`?
+{{< answer >}} `pthread_join` gwarantuje, że wszystkie wątki czytelników i pisarzy zakończą pracę zanim `store` przestanie istnieć i zanim zamek zostanie zniszczony przez `pthread_rwlock_destroy(&store.rwlock)`. Niszczenie zamka, który jest nadal zajęty lub na który czekają wątki, jest zachowaniem niezdefiniowanym. {{< /answer >}}
 
-Co chroni muteks związany z zmienną warunkowa?
-{{< answer  >}} Muteks ma chronić dostęp do tych elementów programu (zmiennych, plików itd.) które są testowane w warunku zmiennej warunkowej. Chodzi o to, aby w czasie sprawdzania warunku zmiennej (zablokowania muteksu) mieć pewność, że warunek ten nie zostanie zmodyfikowany. {{< /answer >}}
-
-Czy jeden muteks może chronić więcej niż jedną zmienna warunkową?
-{{< answer  >}} Może, ale proszę pamiętaj o wydajności programu, takie rozwiązanie ograniczy też równoległość. {{< /answer >}}
-
-Co wchodzi w skład zmiennej warunkowej w powyższym programie?
-{{< answer  >}} Warunek jest oparty wyłącznie o zmienną "condition", do której wątki mają dostęp poprzez wskaźniki. {{< /answer >}}
-
-Jak działa warunek zmiennej w tym programie?
-{{< answer  >}} Gdy główny przyjmie nowe żądanie ustawia zamienną "condition" na 1 i budzi jeden z wątków czekających. Obudzony wątek jeśli widzi, że "condition==1" i obsługuje żądanie. {{< /answer >}}
-
-Który wątek powinien sprawdzić, że warunek zmiennej jest spełniony? Budzący czy obudzony?
-{{< answer  >}} Warunek musi zawsze być sprawdzony przez wątek budzony, nie ma gwarancji że będzie on spełniony nawet jeśli wątek budzący go sprawdzał ponieważ muteks który blokuje zmianę warunku musi być na chwilę zwolniony pomiędzy wysłaniem prośby o obudzenie a samym obudzeniem. Jeśli w tym czasie muteks zostałby przejęty przez inny wątek to warunek może ulec zmianie! Dobrze jeśli wątek budzący sprawdzi warunek ale jeśli nie może tego zrobić bo nie ma dostępu do wszystkich składowych warunku to można ten krok pominąć. {{< /answer >}}
-
-Czemu służy cleanup handler w wątku roboczym?
-{{< answer  >}} Bardzo ważne jest, aby wątek nie zakończył się nie zwolniwszy muteksu chroniącego zmienna warunkową, to zablokowałoby całą aplikację. Ten handler w razie awaryjnego wyjścia zwolni muteks. {{< /answer >}}
-
-## Dice game - barrier
-
-Zasymuluj następującą grę w kości:
-Każdy uczestnik jednocześnie rzuca kością sześcienną przez 10 rund. Po każdym rzucie gracza, jeden z graczy podsumowuje rundę i przypisuje punkty. Gracz z najwyższym wynikiem w danej rundzie otrzymuje jeden punkt. W przypadku remisu, wszyscy zremisowani gracze otrzymują punkt. Gra kończy się po 10 rundach, a zwycięzcą zostaje gracz z najwyższą sumą punktów.
-Reprezentuj każdego gracza za pomocą wątku i użyj bariery do synchronizacji gry.
-
-<em>solution <b>prog23.c</b>:</em>
-{{< includecode "prog23.c" >}}
-
-Jak działa bariera w tym programie?
-{{< answer  >}} Jest używana do synchronizacji wątków w dwóch kluczowych punktach w funkcji wątku. Bariera zapewnia, że wszystkie uczestniczące wątki osiągną określony punkt swojego wykonania, zanim którykolwiek z nich wznowi działanie. Bariera jest inicjowana z liczbą PLAYER_COUNT, co oznacza, że zablokuje się, dopóki PLAYER_COUNT wątków nie wywoła pthread_barrier_wait. {{< /answer >}}
-
-Które części funkcji wątku są wywoływane współbieżnie?
-{{< answer  >}} Każdy wątek niezależnie rzuca sześcienną kością, a wyniki są przechowywane w tablicy args->rolls. Ten fragment kodu jest wykonywany równocześnie przez wszystkie wątki. {{< /answer >}}
-
-Jak jest wybierany wątek jednego gracza do podsumowania rundy?
-{{< answer  >}} pthread_barrier_wait zwraca PTHREAD_BARRIER_SERIAL_THREAD tylko dla jednego wątku (standard nie określa, który to wątek), a dla innych wątków zwraca 0. Ten mechanizm zapewnia, że akcja jest wykonywana tylko przez jeden wątek w każdej rundzie, uniemożliwiając wielokrotne równoczesne wykonanie tego samego kodu, który powinien być wykonany tylko raz. {{< /answer >}}
+Jaki problem może wystąpić, jeśli żądania `get` napływają ciągle, podczas gdy wątek `set` czeka na zamek?
+{{< answer >}} W zależności od implementacji i atrybutów zamka nakładający się na siebie czytelnicy mogą zagłodzić czekających pisarzy (zagłodzenie pisarzy), lub odwrotnie, jeśli preferowani są pisarze. Na Linuksie można zmienić to zachowanie niestandardowym atrybutem `pthread_rwlockattr_setkind_np` albo użyć nieblokujących funkcji `pthread_rwlock_tryrdlock` / `pthread_rwlock_trywrlock`. {{< /answer >}}
 
 Wykonaj przykładowe zadania. Podczas laboratorium będziesz miał więcej czasu oraz dostępny startowy kod, jeśli jednak wykonasz poniższe zadania w przewidzianym czasie, to znaczy, że jesteś dobrze przygotowany do zajęć.
 
-- [Zadanie 1]({{< ref "/sop1/lab/l4/example1" >}}) ~120 minut
-- [Zadanie 2]({{< ref "/sop1/lab/l4/example2" >}}) ~120 minut
-- [Zadanie 3]({{< ref "/sop1/lab/l4/example3" >}}) ~120 minut
+- [Zadanie 1]({{< ref "/sop1/lab/l4/example1" >}}) (etapy 1-3, 4-5 na L5) ~90 minut
+
 
 ## Kody źródłowe z treści tutoriala
 

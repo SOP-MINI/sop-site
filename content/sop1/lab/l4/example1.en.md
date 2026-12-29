@@ -11,8 +11,8 @@ Write a program that takes 3 input parameters: n,m,path. where n is the number o
 
 At each stage run the program with n = 3, m = 10, and file=example.csv when presenting the results
 
-1. Main thread reads csv header and file size and divides it into m chunks. It creates n threads. Each thread is printing "*" and exits. (3p.)
-2. Implemented thread pool. Threads take one available chunk task and prints assigned chunk(start and size in bytes) until there is no chunk tasks left. Main thread exits when there is no more tasks. (4p)
-3. Processing threads are all reading assigned chunks and saving read lines into linked lists. (3p)
-4. When thread encounters an error it waits for all currently running threads, checks the line number of the error and prints it to stderr. The processing stops and the program exits. (4p)
-5. One thread is concatenating resulting linked lists and prints it line by line to stdout. (2p)
+1. Main thread reads csv header and file size and divides it into m chunks. It creates n threads. Each thread is printing "*" and exits.
+2. Implemented thread pool. Threads take one available chunk task and prints assigned chunk(start and size in bytes) until there is no chunk tasks left. Main thread exits when there is no more tasks.
+3. Processing threads are all reading assigned chunks and saving read lines into linked lists.
+4. When thread encounters an error it waits for all currently running threads, checks the line number of the error and prints it to stderr. The processing stops and the program exits.
+5. One thread is concatenating resulting linked lists and prints it line by line to stdout.

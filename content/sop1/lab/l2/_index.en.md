@@ -1,9 +1,9 @@
 ---
-title: "L2 - Low-Level File Operations and poll"
+title: "L2 - Low-Level IO and poll"
 weight: 30
 ---
 
-# Tutorial 2 - Filesystem
+# Tutorial 2 - Low-Level IO and poll
 
 ## Low-Level File Operations
 
