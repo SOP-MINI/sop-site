@@ -10,6 +10,8 @@ buildFuture: true
 defaultContentLanguageInSubdir: true
 enableGitInfo: true
 
+baseURL: 'https://sop.mini.pw.edu.pl'
+
 languages:
   pl:
     label: Polski (Informatyka)

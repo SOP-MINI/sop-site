@@ -1,9 +1,9 @@
 ---
-title: "L2 - Niskopoziomowe operacje na plikach i poll"
+title: "L2 - Niskopoziomowe IO i poll"
 weight: 30
 ---
 
-# Tutorial 2 - System plików
+# Tutorial 2 - Niskopoziomowe IO i poll
 
 
 ## Operacje niskopoziomowe na plikach

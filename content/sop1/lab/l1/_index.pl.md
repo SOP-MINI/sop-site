@@ -1,10 +1,10 @@
 ---
-title: "L1 - System plików 1"
+title: "L1 - System plików i wysokopoziomowe IO"
 date: 2022-02-05T18:39:22+01:00
 weight: 20
 ---
 
-# Tutorial 1 - System plików
+# Tutorial 1 - System plików i wysokopoziomowe IO
 
 {{< hint info >}}
 Ten tutorial zawiera wyjaśnienia działania funkcji wymaganych na laboratoriach oraz ich parametrów.

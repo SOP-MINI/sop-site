@@ -1,22 +1,10 @@
 ---
-title: "L4 - Synchronization"
+title: "L4 - Synchronization 1 - semaphore and rwlock"
 date: 2022-02-07T19:57:36+01:00
 weight: 50
 ---
 
-# Tutorial 4 - Synchronization
-
-{{< hint info >}}
-Introduction notes:
-
-- Quick look at this material will not suffice, you should compile and run all the programs, check how they work, read additional materials like man pages. As you read the material please do all the exercises and questions. At the end you will find sample task similar to the one you will do during the labs, please do it at home.
-- You will find additional information in yellow sections, questions and tasks in blue ones. Under the question you will find the answer, to see it you have to click. Please try to answer on you own before checking. 
-- Full programs' codes are placed as attachments at the bottom of this page. On this page only vital parts of the code are displayed
-- Codes, information and tasks are organized in logical sequence, in order to fully understand it you should follow this sequence. Sometimes former task makes context for the next one and it is harder to comprehend it without the study of previous parts.  
-- Most of exercises require command line to practice, I usually assume that all the files are placed in the current working folder and that we do not need to add path parts to file names. 
-- Quite often you will find $ sign placed before commands you should run in the shell, obviously you do not need to rewrite this sight to command line, I put it there to remind you that it is a command to execute.
-- What you learn and practice in this tutorial will be required for the next ones. If you have a problem with this material after the graded lab you can still ask teachers for help.
-{{< /hint >}}
+# Tutorial 4 - Synchronization 1 - semaphore and rwlock
 
 ## The alarm - Semaphores
 
@@ -27,101 +15,59 @@ for given time and outputs "Wake up" response. Then the thread exits.
 
 Program has a limit of 5 concurrent threads. If it receives more
 requests, it outputs immediate response "Only 5 alarms can be set at the time".
+Entering `quit` (or EOF) waits for all active timers to finish and terminates the program.
 
 Limit on concurrent threads can be imposed with POSIX semaphore.
 
-<em>solution <b>prog21.c</b>:</em>
-{{< includecode "prog21.c" >}}
+<em>solution <b>l4-1.c</b>:</em>
+{{< includecode "l4-1.c" >}}
 
-It is worth of your time to analyze the above code in aspects not covered here (thread, mutex), please do it as an exercise.
+It is worth your time to analyze the above code in aspects not covered here (threads, error handling), please do it as an exercise.
 
 Why it is necessary to allocate memory before we start the thread, can this be avoided?
-{{< answer  >}} One common structure is not enough as each thread has to have its own, you can have an array of structures (FS_NUM sized) but then you need to  manage this array in the way you manage memory so it is easier to allocate a structure on a heap. Naturally this memory has to be released somewhere, in this case, in the thread itself. {{< /answer >}}
+{{< answer  >}} One common structure is not enough as each thread has to have its own, you can have an array of structures (`FS_NUM` sized) but then you need to  manage this array in the way you manage memory so it is easier to allocate a structure on a heap. Naturally this memory has to be released somewhere, in this case, in the thread itself. {{< /answer >}}
 
 What is the semaphore used for?
-{{< answer  >}} It keeps the count of threads that can still be started without exceeding  FS_NUM. Initially its value is set to 5 and before creating next thread it must be decreased by one. Zero value blocks the creation of the threads. Before the thread terminates it increases the semaphore by one. {{< /answer >}}
+{{< answer  >}} It keeps the count of threads that can still be started without exceeding  `FS_NUM`. Initially its value is set to 5 and before creating next thread it must be decreased by one. Zero value blocks the creation of the threads. Before the thread terminates it increases the semaphore by one. {{< /answer >}}
 
-Why sem_trywait is used not just sem_wait before the new thread is created? What if we use sem_wait instead?
+Why `sem_trywait` is used not just sem_wait before the new thread is created? What if we use `sem_wait` instead?
 {{< answer  >}} We need to know that we reached the thread limit immediately so we can output deny message. With blocking wait we would wait until one of the threads finishes and increases the semaphore. {{< /answer >}}
 
 What limits the concurrent alarms to 5?
 {{< answer  >}} Semaphore, see the questions above. {{< /answer >}}
 
-## Threads pool - conditional variables
-Original author: **Jerzy Bartuszek**
 
-Write a simple program that reads from "/dev/urandom" and writes its content 
-to files. Every time user presses enter, the program reads random bytes and 
-saves it in a file. The program is a multi-threaded application - each request 
-is being handled in a separate thread. Each thread saves random bytes to its own file.
-Program creates THREADS_NUM threads in advance and keeps idle threads in a
-thread pool. After receiving SIGINT server stops accepting user input
-and terminates its execution after handling all current requests.
+## Key-Value Store - Reader-Writer Lock (`rwlock`)
 
-<em>solution <b>prog22.c</b>:</em>
-{{< includecode "prog22.c" >}}
+Write a multi-threaded in-memory key-value table program (10 integer slots indexed `0..9`) taking one command-line argument: the number of operations after which the program terminates. User enters commands from standard input:
+- `get <0-9>` — starts a reader thread that sleeps for 2 seconds while reading `table[key]`, then prints its value.
+- `set <0-9> <value>` — starts a writer thread that sleeps for 2 seconds while updating `table[key] = value`, then prints confirmation.
+- `quit` (or EOF) — stops accepting new commands early, waits for all active threads to finish, and exits.
 
-It is worth of your time to analyze the above code in aspects not covered here (thread, mutex), please do it as an exercise.
+Multiple `get` requests should run concurrently, whereas `set` requires exclusive access: no reader or other writer may access the store while a writer holds the lock.
 
-Can a condition of conditional variable be based on regular variable value?
-{{< answer  >}} Yes. {{< /answer >}}
+Synchronization can be implemented with a POSIX reader-writer lock (`pthread_rwlock_t`).
 
-Can a condition of conditional variable be based on a combination of regular variables' values?
-{{< answer  >}} Yes. {{< /answer >}}
+<em>solution <b>l4-2.c</b>:</em>
+{{< includecode "l4-2.c" >}}
 
-Can a condition of conditional variable be based on file content?
-{{< answer  >}} Yes. {{< /answer >}}
+Try running several `get` commands in a row, and then mixing `set` with `get` commands, to observe how reader and writer threads overlap or block each other.
 
-Can a condition of conditional variable be based on file existence?
-{{< answer  >}} Yes. {{< /answer >}}
+Why use `pthread_rwlock_t` here instead of a `pthread_mutex_t`?
+{{< answer >}} A mutex allows only one thread at a time, so concurrent `get` calls would execute one after another (taking `N * 2` seconds for `N` reads). With `pthread_rwlock_rdlock`, any number of reader threads can hold the lock simultaneously and finish together in ~2 seconds, while `pthread_rwlock_wrlock` still gives writers exclusive access. {{< /answer >}}
 
-What are the limitations for the condition of conditional variable?
-{{< answer  >}} Everything you can code that will return true or false, coder imagination defines the limit. {{< /answer >}}
+What happens if `writer_func` uses `pthread_rwlock_rdlock` instead of `pthread_rwlock_wrlock`?
+{{< answer >}} Multiple writers (and readers) could access `store->table[key]` at the same time, causing a data race (lost updates or readers seeing stale/inconsistent values). {{< /answer >}}
 
-Can we use conditional variable without any condition at all?
-{{< answer  >}} Yes. it will become a pool of threads waiting for wakening as you need. {{< /answer >}}
+Why does `do_work` join all spawned threads before calling `pthread_rwlock_destroy`?
+{{< answer >}} Joining ensures every reader and writer thread finishes before `store` goes out of scope and before `pthread_rwlock_destroy(&store.rwlock)` is called. Destroying a lock that is still held or waited on is undefined behavior. {{< /answer >}}
 
-Conditional variable must have a mutex, what is protected by it?
-{{< answer  >}} Mutex protects the access to the elements (variables,files) used in the variable condition so it remains unchanged when the code tests the condition. You must acquire the mutex prior to changing the state of those elements and prior to condition testing. {{< /answer >}}
+What problem can happen if `get` requests arrive continuously while a `set` thread is waiting?
+{{< answer >}} Depending on the implementation and lock attributes, continuous overlapping readers can starve waiting writers (writer starvation), or vice versa if writers are preferred. POSIX provides non-standard attributes like `pthread_rwlockattr_setkind_np` on Linux if writer preference is needed, or `pthread_rwlock_tryrdlock` / `pthread_rwlock_trywrlock` for non-blocking attempts. {{< /answer >}}
 
-Can one mutex protect multiple conditional variables?
-{{< answer  >}} It can, but please consider the efficiency and parallelism of your code, it will be lowered. {{< /answer >}}
-
-What are the parts of the condition for the conditional variable in the above code?
-{{< answer  >}} The condition is solely based on the variable called "condition", all threads have access to this variable via pointers. {{< /answer >}}
-
-How does the conditional variable works in this program?
-{{< answer  >}} When main thread accepts a new request it sets the "condition" variable to 1 and wakes one of waiting (waiting for the condition) threads. The thread that wakes, checks for "condition==1" and if it is true it handles the request. {{< /answer >}}
-
-Who should check for the condition to be true? The thread that wakes or maybe the one that is being wakened?
-{{< answer  >}} The condition must be always checked by the thread being wakened. Even if the one that wakes checked it before it could have changed in meantime as the mutex was released and could have been acquired by some other thread to invalidate the condition! Generally it is better if the condition is checked also before signaling but sometimes it is not possible as wakening thread may not have access to all the condition components. {{< /answer >}}
-
-What is cleanup handler in working thread used for?
-{{< answer  >}} It is essential not to end the working thread without releasing the mutex that blocks the conditional (it would freeze entire program) . This handler releases the mutex in case of emergency exit. {{< /answer >}}
-
-## Dice game - barrier
-
-Simulate a following dice game:
-Each participant rolls a standard six-sided die simultaneously in 10 rounds. After each player rolled, one of the players concludes the round and assigns scores. The player with the highest roll in a given round is awarded one point. In the event of a tie for the highest roll, all tied players receive a point. The game concludes after 10 rounds, and the winner is determined by the player with the highest accumulated points.
-Represent each player by a thread and use a barrier for the game synchronization.
-
-<em>solution <b>prog23.c</b>:</em>
-{{< includecode "prog23.c" >}}
-
-How does the barrier works in this program?
-{{< answer  >}} It is used to synchronize the threads at two key points within the thread function. The barrier ensures that all participating threads reach a specific point in their execution before allowing any of them to proceed. The barrier is initialized with a count of PLAYER_COUNT, which means it will block until PLAYER_COUNT threads have called pthread_barrier_wait. {{< /answer >}}
-
-Which parts of the thread function are called concurrently?
-{{< answer  >}} Each thread independently rolls a six-sided die, and the results are stored in the args->rolls array. This part of the code runs concurrently for all threads. {{< /answer >}}
-
-How is the one player thread selected to conclude the round?
-{{< answer  >}} The pthread_barrier_wait function returns PTHREAD_BARRIER_SERIAL_THREAD only for one thread (standard does not specify which one), and 0 for other threads. This mechanism ensures that the action is performed by a single thread in each round, preventing multiple threads from concurrently executing the same code that should only be executed once. {{< /answer >}}
 
 Do the example tasks. During the laboratory you will have more time and a starting code. If you do following tasks in the allotted time, it means that you are well-prepared.
-
-- [Task 1]({{< ref "/sop1/lab/l4/example1" >}}) ~120 minutes
-- [Task 2]({{< ref "/sop1/lab/l4/example2" >}}) ~120 minutes
-- [Task 3]({{< ref "/sop1/lab/l4/example3" >}}) ~120 minutes
+- [Task 1]({{< ref "/sop1/lab/l4/example1" >}}) (stages 1-3, 4-5 for L5) ~90 minutes
 
 ## Source codes presented in this tutorial
 

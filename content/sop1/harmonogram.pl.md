@@ -30,28 +30,28 @@ Wtorki, godz. 14:15 - 16:30
 
 Grupy **11, 12, 21, 22, 31**
 
-| Data       | Tytuł                                         |
-|------------|-----------------------------------------------|
-| 6.10.2026  | [W1 Wprowadzenie]({{< ref "lab/l0" >}})       |
-| 20.10.2026 | [L1 System plików i IO]({{< ref "lab/l1" >}}) |
-| 3.11.2026  | W2                                            |
-| 17.11.2026 | L2                                            |
-| 1.12.2026  | [W3 Wątki i muteksy]({{< ref "lab/l3" >}})    |
-| 15.12.2026 | [L3 Wątki i muteksy]({{< ref "lab/l3" >}})    |
-| 12.01.2027 | L4                                            |
-| 26.01.2027 | Poprawa                                       |
+| Data       | Tytuł                                                          |
+|------------|----------------------------------------------------------------|
+| 6.10.2026  | [W1 Wprowadzenie]({{< ref "lab/l0" >}})                        |
+| 20.10.2026 | [L1 System plików i wysokopoziomowe IO ]({{< ref "lab/l1" >}}) |
+| 3.11.2026  | [W2 Niskopoziomowe IO i poll]({{< ref "lab/l2" >}})            |
+| 17.11.2026 | [L2 Niskopoziomowe IO i poll]({{< ref "lab/l2" >}})            |
+| 1.12.2026  | [W3 Wątki i muteksy]({{< ref "lab/l3" >}})                     |
+| 15.12.2026 | [L3 Wątki i muteksy]({{< ref "lab/l3" >}})                     |
+| 12.01.2027 | [L4 Semafor i rwlock]({{< ref "lab/l4" >}})                    |
+| 26.01.2027 | Poprawa                                                        |
 
 Grupa *32*
 
-| Data       | Tytuł                                         |
-|------------|-----------------------------------------------|
-| 13.10.2026 | [W1 Wprowadzenie]({{< ref "lab/l0" >}})       |
-| 27.10.2026 | [L1 System plików i IO]({{< ref "lab/l1" >}}) |
-| 10.11.2026 | W2                                            |
-| 24.11.2026 | L2                                            |
-| 8.12.2026  | [W3 Wątki i muteksy]({{< ref "lab/l3" >}})    |
-| 22.12.2026 | [L3 Wątki i muteksy]({{< ref "lab/l3" >}})    |
-| 19.01.2027 | L4                                            |
-| 26.01.2027 | Poprawa                                       |
+| Data       | Tytuł                                                          |
+|------------|----------------------------------------------------------------|
+| 13.10.2026 | [W1 Wprowadzenie]({{< ref "lab/l0" >}})                        |
+| 27.10.2026 | [L1 System plików i wysokopoziomowe IO ]({{< ref "lab/l1" >}}) |
+| 10.11.2026 | [W2 Niskopoziomowe IO i poll]({{< ref "lab/l2" >}})            |
+| 24.11.2026 | [L2 Niskopoziomowe IO i poll]({{< ref "lab/l2" >}})            |
+| 8.12.2026  | [W3 Wątki i muteksy]({{< ref "lab/l3" >}})                     |
+| 22.12.2026 | [L3 Wątki i muteksy]({{< ref "lab/l3" >}})                     |
+| 19.01.2027 | [L4 Semafor i rwlock]({{< ref "lab/l4" >}})                    |
+| 26.01.2027 | Poprawa                                                        |
 
 
