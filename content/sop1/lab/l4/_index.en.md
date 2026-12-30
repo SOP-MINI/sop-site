@@ -25,12 +25,12 @@ Limit on concurrent threads can be imposed with POSIX semaphore.
 It is worth your time to analyze the above code in aspects not covered here (threads, error handling), please do it as an exercise.
 
 Why it is necessary to allocate memory before we start the thread, can this be avoided?
-{{< answer  >}} One common structure is not enough as each thread has to have its own, you can have an array of structures (FS_NUM sized) but then you need to  manage this array in the way you manage memory so it is easier to allocate a structure on a heap. Naturally this memory has to be released somewhere, in this case, in the thread itself. {{< /answer >}}
+{{< answer  >}} One common structure is not enough as each thread has to have its own, you can have an array of structures (`FS_NUM` sized) but then you need to  manage this array in the way you manage memory so it is easier to allocate a structure on a heap. Naturally this memory has to be released somewhere, in this case, in the thread itself. {{< /answer >}}
 
 What is the semaphore used for?
-{{< answer  >}} It keeps the count of threads that can still be started without exceeding  FS_NUM. Initially its value is set to 5 and before creating next thread it must be decreased by one. Zero value blocks the creation of the threads. Before the thread terminates it increases the semaphore by one. {{< /answer >}}
+{{< answer  >}} It keeps the count of threads that can still be started without exceeding  `FS_NUM`. Initially its value is set to 5 and before creating next thread it must be decreased by one. Zero value blocks the creation of the threads. Before the thread terminates it increases the semaphore by one. {{< /answer >}}
 
-Why sem_trywait is used not just sem_wait before the new thread is created? What if we use sem_wait instead?
+Why `sem_trywait` is used not just sem_wait before the new thread is created? What if we use `sem_wait` instead?
 {{< answer  >}} We need to know that we reached the thread limit immediately so we can output deny message. With blocking wait we would wait until one of the threads finishes and increases the semaphore. {{< /answer >}}
 
 What limits the concurrent alarms to 5?
