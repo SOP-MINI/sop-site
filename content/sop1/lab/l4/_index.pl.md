@@ -20,16 +20,16 @@ Ograniczenie na współbieżne wątki może być narzucone za pomocą semafora P
 Warto samemu dokonać dokładnej analizy powyższego kodu pod kątem elementów nie omawianych tutaj, proszę to zrobić jako ćwiczenie.
 
 Czemu przed uruchomieniem wątku w serwerze alokujemy pamięć? Czy można się tej alokacji pozbyć z kodu?
-{{< answer  >}} Nie możemy użyć jednej wspólnej struktury bo na raz może być więcej niż jeden wątek roboczy. Można zrobić tablice FS_NUM struktur ale  trzeba by wtedy zarządzać wolnymi polami w tej tablicy a to oznacza trochę więcej kodu. Najłatwiej jest zaalokować pamięć dla tej struktury przed uruchomieniem wątku. Pamiętamy o zwolnieniu tej pamięci w wątku zanim się skończy. {{< /answer >}}
+{{< answer  >}} Nie możemy użyć jednej wspólnej struktury bo na raz może być więcej niż jeden wątek roboczy. Można zrobić tablice `FS_NUM` struktur ale  trzeba by wtedy zarządzać wolnymi polami w tej tablicy a to oznacza trochę więcej kodu. Najłatwiej jest zaalokować pamięć dla tej struktury przed uruchomieniem wątku. Pamiętamy o zwolnieniu tej pamięci w wątku zanim się skończy. {{< /answer >}}
 
 Gdzie jest odliczany czas?
 {{< answer  >}} W wątku roboczym, w tym celu go tworzymy. {{< /answer >}}
 
 Czemu służy semafor?
-{{< answer  >}} Semafor odlicza ile jeszcze wątków można utworzyć aby na raz nie działało ich więcej niż FS_NUM (5). Na początek jego wartość to 5, przed utworzeniem kolejnego wątku zmniejszamy wartość semafora. Zanim wątek skończy zwiększa tą wartość. Jeśli wartość semafora jest zerowa to nie da się już utworzyć kolejnego wątku. {{< /answer >}}
+{{< answer  >}} Semafor odlicza ile jeszcze wątków można utworzyć aby na raz nie działało ich więcej niż `FS_NUM` (5). Na początek jego wartość to 5, przed utworzeniem kolejnego wątku zmniejszamy wartość semafora. Zanim wątek skończy zwiększa tą wartość. Jeśli wartość semafora jest zerowa to nie da się już utworzyć kolejnego wątku. {{< /answer >}}
 
-Czemu przed utworzeniem kolejnego wątku roboczego w programie używamy sem_trywait? Co się stanie gdy zamienimy to na sem_wait?
-{{< answer  >}} Robimy tak, aby od razu zorientować się, że wyczerpaliśmy limit wątków. Gdyby zastąpić trywait wait'em to program poczekałby aż się zwolni jakiś wątek i dopiero wtedy obsłużyłby zadanie, ale to oznacza, że czas odliczony dla tego zadania byłby dłuższy niż użytkownik żądał! {{< /answer >}}
+Czemu przed utworzeniem kolejnego wątku roboczego w programie używamy `sem_trywait`? Co się stanie gdy zamienimy to na `sem_wait`?
+{{< answer  >}} Robimy tak, aby od razu zorientować się, że wyczerpaliśmy limit wątków. Gdyby zastąpić `sem_trywait` zwykłym `sem_wait` to program poczekałby aż się zwolni jakiś wątek i dopiero wtedy obsłużyłby zadanie, ale to oznacza, że czas odliczony dla tego zadania byłby dłuższy niż użytkownik żądał! {{< /answer >}}
 
 Co powoduje limitowanie ustawionych alarmów do 5 naraz?
 {{< answer  >}} Semafor, zerknij na 2 powyższe pytania i odpowiedzi. {{< /answer >}}
